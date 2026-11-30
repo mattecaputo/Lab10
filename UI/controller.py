@@ -17,3 +17,43 @@ class Controller:
         * Lista di Collegamenti che superano l'importo indicato come soglia
         """
         # TODO
+
+        testo_soglia = self._view.importo_medio_minimo.value
+
+        if testo_soglia is None or testo_soglia.strip() == "":
+            self._view.show_alert("Inserire un valore numerico per la soglia in euro")
+            return
+
+        try:
+            soglia = float(testo_soglia.strip())
+
+        except ValueError:
+            self._view.show_alert(" Il valore della soglia deve essere un numero valido.")
+            return
+        if soglia < 0:
+            self._view.show_alert(" La soglia non può essere negativa")
+            return
+
+        self._model.costruisci_grafo(soglia)
+
+        num_nodi = self._model.get_num_nodes()
+        num_archi = self._model.get_num_edges()
+        collegamenti = self._model.get_all_edges()
+
+        self._view.lista_visualizzazione.controls.clear()
+        self._view.lista_visualizzazione.controls.append(
+            ft.Text(f"Numero di filiali (nodi): {num_nodi}")
+        )
+
+        self._view.lista_visualizzazione.controls.append(
+            ft.Text(f"Numero di collegamenti (archi): {num_archi}")
+        )
+
+
+        for f1, f2, peso in collegamenti:
+            self._view.lista_visualizzazione.controls.append(
+                ft.Text(f"{f1} -- {f2} | Importo medio: {peso:.2f} €")
+            )
+
+        self._view.update()
+
