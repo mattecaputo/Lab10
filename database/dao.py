@@ -32,4 +32,31 @@ class DAO:
 
         return result
 
+    @staticmethod
+    def read_all_bonifici():
+        conn = DBConnect.get_connection()
+        result = []
+        if conn is None:
+            print("Errore di connessione al database")
+            return result
 
+        cursor = conn.cursor(dictionary=True)
+        query = """
+                SELECT *
+                FROM bonifico
+                WHERE id_filiale_origine IS NOT NULL
+                    AND id_filiale_destinazione IS NOT NULL
+                    AND id_filiale_origine <> id_filiale_destinazione
+                """
+        try:
+            cursor.execute(query)
+            for row in cursor:
+                result.append(Bonifico(**row))
+
+        except Exception as e:
+            print(f" Errore in read_all_bonifici: {e}")
+        finally:
+            cursor.close()
+            conn.close()
+
+        return result
